@@ -1,0 +1,38 @@
+[project]
+name = "textbook-exchange"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "django",
+    "djangorestframework",
+    "dj-database-url",
+    "django-filter",
+    "drf-spectacular",
+    "psycopg[binary]",
+    "celery",
+    "redis",
+    "channels",
+    "channels-redis",
+    "daphne",
+]
+
+[dependency-groups]
+dev = ["pytest", "pytest-django", "pytest-asyncio", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/migrations/*" = ["E501"]
