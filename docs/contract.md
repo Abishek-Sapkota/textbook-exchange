@@ -43,7 +43,7 @@ Serializer names other apps may import: `accounts.serializers.PublicUserSerializ
 | GET `/api/colleges/`, `/api/courses/` | public, unpaginated arrays |
 | GET `/api/books/?search=&course=&semester=&program=` | public; typo-tolerant title search, exact ISBN |
 | POST `/api/books/` | logged in; ISBN-13 checksum validated; `course_ids` optional |
-| GET `/api/listings/?search=&book=&course=&semester=&college=&min_price=&max_price=&condition=&mine=` | public; active only, except `mine=true` |
+| GET `/api/listings/?search=&book=&course=&semester=&program=&college=&min_price=&max_price=&condition=&mine=` | public; active only, except `mine=true` |
 | POST `/api/listings/`, GET, PATCH `/api/listings/{id}/` | PATCH seller only, price, description and condition only, active only |
 | POST `/api/listings/{id}/withdraw/` | seller only, active only |
 | POST `/api/listings/{id}/reserve/` | 201 Reservation; 409 if not available; 400 for own listing |

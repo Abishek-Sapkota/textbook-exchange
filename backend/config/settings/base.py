@@ -59,6 +59,8 @@ DATABASES = {
         os.getenv("DATABASE_URL", "postgres://exchange:exchange@127.0.0.1:5439/exchange")
     )
 }
+# Looser than the default 0.6, so that "physcis" still finds "Physics".
+DATABASES["default"]["OPTIONS"] = {"options": "-c pg_trgm.word_similarity_threshold=0.45"}
 CACHES = {
     "default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}
 }
@@ -71,13 +73,18 @@ CHANNEL_LAYERS = {
 
 AUTH_USER_MODEL = "accounts.User"
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": f"django.contrib.auth.password_validation.{name}"}
-    for name in (
-        "UserAttributeSimilarityValidator",
-        "MinimumLengthValidator",
-        "CommonPasswordValidator",
-        "NumericPasswordValidator",
-    )
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+        "OPTIONS": {"user_attributes": ["email", "display_name"]},
+    },
+    *(
+        {"NAME": f"django.contrib.auth.password_validation.{name}"}
+        for name in (
+            "MinimumLengthValidator",
+            "CommonPasswordValidator",
+            "NumericPasswordValidator",
+        )
+    ),
 ]
 
 REST_FRAMEWORK = {
@@ -87,7 +94,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "register": "10/hour"},
+    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "register": "10/hour", "password": "10/hour"},
+    # Proxies to trust in X-Forwarded-For. 0 ignores the header, so clients can't fake an IP.
+    "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "0")),
 }
 SPECTACULAR_SETTINGS = {"TITLE": "Textbook Exchange API", "VERSION": "0.1.0"}
 
