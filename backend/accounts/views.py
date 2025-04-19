@@ -15,6 +15,7 @@ from .serializers import (
     PasswordChangeSerializer,
     RegisterSerializer,
 )
+from .throttling import IpRateThrottle
 
 
 @method_decorator(ensure_csrf_cookie, name="get")
@@ -29,7 +30,7 @@ class CsrfView(APIView):
 class RegisterView(APIView):
     authentication_classes = [CsrfSessionAuthentication]
     permission_classes = [AllowAny]
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [IpRateThrottle]
     throttle_scope = "register"
 
     @extend_schema(auth=[], request=RegisterSerializer, responses={201: MeSerializer})
@@ -44,7 +45,7 @@ class RegisterView(APIView):
 class LoginView(APIView):
     authentication_classes = [CsrfSessionAuthentication]
     permission_classes = [AllowAny]
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [IpRateThrottle]
     throttle_scope = "login"
 
     @extend_schema(auth=[], request=LoginSerializer, responses=MeSerializer)

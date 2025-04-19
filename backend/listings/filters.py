@@ -7,12 +7,12 @@ from .models import Listing
 
 
 class ListingFilter(filters.FilterSet):
-    search = filters.CharFilter(method="filter_search")
+    search = filters.CharFilter(method="filter_search", max_length=200)
     book = filters.NumberFilter(field_name="book_id")
     # Applied together in filter_queryset, not one at a time.
     course = filters.NumberFilter(method="skip")
     semester = filters.NumberFilter(method="skip")
-    program = filters.CharFilter(method="skip")
+    program = filters.CharFilter(method="skip", max_length=80)
     college = filters.NumberFilter(field_name="seller__college_id")
     min_price = filters.NumberFilter(field_name="price_npr", lookup_expr="gte")
     max_price = filters.NumberFilter(field_name="price_npr", lookup_expr="lte")

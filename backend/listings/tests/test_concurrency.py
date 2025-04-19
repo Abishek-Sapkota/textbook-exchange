@@ -74,7 +74,8 @@ def test_reserve_against_withdraw(listing, buyer, seller):
     assert (listing.status, held) == (("reserved", 1) if results[0] == "ok" else ("withdrawn", 0))
 
 
-def test_two_expiry_runs_at_once(make_listing, buyer, seller):
+def test_two_expiry_runs_at_once(make_listing, buyer, seller, settings):
+    settings.MAX_HOLDS_PER_BUYER = 10
     listings = [make_listing() for _ in range(10)]
     for listing in listings:
         services.reserve(listing.pk, buyer)

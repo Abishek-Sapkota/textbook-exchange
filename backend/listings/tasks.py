@@ -11,6 +11,7 @@ from .models import Listing, WantedBook
 @app.task(name="listings.tasks.expire_reservations", ignore_result=True)
 def expire_reservations():
     services.expire_due()
+    services.release_orphaned()
 
 
 @app.task(name="listings.tasks.notify_wanted", ignore_result=True)

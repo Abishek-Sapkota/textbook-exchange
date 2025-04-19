@@ -13,6 +13,13 @@ class ListingAdmin(admin.ModelAdmin):
     # Status changes must go through services, which keep reservations in step.
     readonly_fields = ["status"]
 
+    def save_model(self, request, obj, form, change):
+        if change:
+            # Leave status alone: the book may have been reserved while the form was open.
+            obj.save(update_fields=[*form.changed_data, "updated_at"])
+        else:
+            obj.save()
+
 
 @admin.register(Reservation)
 class ReservationAdmin(admin.ModelAdmin):

@@ -60,7 +60,9 @@ DATABASES = {
     )
 }
 # Looser than the default 0.6, so that "physcis" still finds "Physics".
-DATABASES["default"]["OPTIONS"] = {"options": "-c pg_trgm.word_similarity_threshold=0.45"}
+DATABASES["default"].setdefault("OPTIONS", {})["options"] = (
+    "-c pg_trgm.word_similarity_threshold=0.45"
+)
 CACHES = {
     "default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}
 }
@@ -88,6 +90,11 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 REST_FRAMEWORK = {
+    "DEFAULT_PARSER_CLASSES": [
+        "config.parsers.SafeJSONParser",
+        "rest_framework.parsers.FormParser",
+        "rest_framework.parsers.MultiPartParser",
+    ],
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticatedOrReadOnly"],
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
@@ -101,6 +108,14 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {"TITLE": "Textbook Exchange API", "VERSION": "0.1.0"}
 
 RESERVATION_HOLD_HOURS = 48
+MAX_HOLDS_PER_BUYER = 5
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "INFO"},
+}
 CELERY_BROKER_URL = REDIS_URL
 CELERY_BEAT_SCHEDULE = {
     "expire-reservations": {"task": "listings.tasks.expire_reservations", "schedule": 60.0}

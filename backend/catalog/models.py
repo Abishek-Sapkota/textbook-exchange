@@ -1,5 +1,6 @@
-from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.db import models
+from django.db.models.functions import Upper
 
 
 class College(models.Model):
@@ -41,7 +42,11 @@ class Book(models.Model):
 
     class Meta:
         ordering = ["title", "id"]
-        indexes = [GinIndex(fields=["title"], opclasses=["gin_trgm_ops"], name="book_title_trgm")]
+        indexes = [
+            GinIndex(fields=["title"], opclasses=["gin_trgm_ops"], name="book_title_trgm"),
+            # icontains compares UPPER(title), which the index above cannot serve.
+            GinIndex(OpClass(Upper("title"), name="gin_trgm_ops"), name="book_title_upper_trgm"),
+        ]
 
     def __str__(self):
         return self.title

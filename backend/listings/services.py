@@ -12,7 +12,7 @@ from functools import partial
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import status
@@ -78,6 +78,8 @@ def reserve(listing_id, buyer):
 
     if listing.status == Listing.Status.RESERVED:
         held = listing.reservations.select_for_update().filter(status=Reservation.Status.HELD)
+        if not held:
+            _set_status(listing, Listing.Status.ACTIVE)
         for reservation in held:
             if _is_overdue(reservation):
                 reservation.listing = listing
@@ -85,6 +87,13 @@ def reserve(listing_id, buyer):
 
     if listing.status != Listing.Status.ACTIVE:
         raise Conflict("This listing is not available.")
+
+    # A guard against hoarding, not an exact limit: simultaneous requests may slip one past.
+    holds = Reservation.objects.filter(
+        buyer=buyer, status=Reservation.Status.HELD, expires_at__gt=timezone.now()
+    )
+    if holds.count() >= settings.MAX_HOLDS_PER_BUYER:
+        raise ValidationError({"detail": "You already have the maximum number of books on hold."})
 
     reservation = Reservation.objects.create(
         listing=listing,
@@ -196,3 +205,21 @@ def expire_due(batch_size=EXPIRY_BATCH_SIZE):
             return expired
         for reservation_id, listing_id in due:
             expired += _expire_if_due(reservation_id, listing_id)
+
+
+def _reserved_without_hold():
+    held = Reservation.objects.filter(listing=OuterRef("pk"), status=Reservation.Status.HELD)
+    return Listing.objects.filter(~Exists(held), status=Listing.Status.RESERVED)
+
+
+@transaction.atomic
+def _release_if_orphaned(listing_id):
+    listing = Listing.objects.select_for_update().filter(pk=listing_id).first()
+    if listing and _reserved_without_hold().filter(pk=listing_id).exists():
+        _set_status(listing, Listing.Status.ACTIVE)
+
+
+def release_orphaned():
+    """Free listings whose hold vanished because the buyer's account was deleted."""
+    for listing_id in list(_reserved_without_hold().values_list("pk", flat=True)):
+        _release_if_orphaned(listing_id)

@@ -1,12 +1,11 @@
 import json
-import time
-from collections import deque
 from importlib import import_module
 
 from channels.auth import get_user
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
 from django.conf import settings
+from django.core.cache import cache
 from rest_framework.renderers import JSONRenderer
 
 from .models import Message
@@ -21,7 +20,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         self.conversation_id = self.scope["url_route"]["kwargs"]["pk"]
         self.group = f"chat.{self.conversation_id}"
-        self.recent_frames = deque()
         if not await self.may_participate():
             await self.close()
             return
@@ -32,7 +30,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.channel_layer.group_discard(self.group, self.channel_name)
 
     async def receive(self, text_data=None, bytes_data=None):
-        if self.too_fast():
+        if await self.too_fast():
             await self.send_json({"error": "You are sending messages too fast."})
             return
         user = await self.may_participate()
@@ -58,14 +56,14 @@ class ChatConsumer(AsyncWebsocketConsumer):
     async def send_json(self, data):
         await self.send(text_data=json.dumps(data))
 
-    def too_fast(self):
-        now = time.monotonic()
-        while self.recent_frames and now - self.recent_frames[0] > RATE_WINDOW_SECONDS:
-            self.recent_frames.popleft()
-        if len(self.recent_frames) >= RATE_LIMIT:
-            return True
-        self.recent_frames.append(now)
-        return False
+    async def too_fast(self):
+        # Counted per user in the shared cache, so opening more sockets does not help.
+        key = f"chat-rate:{self.scope['user'].pk}"
+        await cache.aadd(key, 0, timeout=RATE_WINDOW_SECONDS)
+        try:
+            return await cache.aincr(key) > RATE_LIMIT
+        except ValueError:  # the window ended between the two calls
+            return False
 
     async def may_participate(self):
         """Return the user if their session is still valid and the conversation is theirs."""

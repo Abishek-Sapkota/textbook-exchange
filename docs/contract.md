@@ -46,7 +46,7 @@ Serializer names other apps may import: `accounts.serializers.PublicUserSerializ
 | GET `/api/listings/?search=&book=&course=&semester=&program=&college=&min_price=&max_price=&condition=&mine=` | public; active only, except `mine=true` |
 | POST `/api/listings/`, GET, PATCH `/api/listings/{id}/` | PATCH seller only, price, description and condition only, active only |
 | POST `/api/listings/{id}/withdraw/` | seller only, active only |
-| POST `/api/listings/{id}/reserve/` | 201 Reservation; 409 if not available; 400 for own listing |
+| POST `/api/listings/{id}/reserve/` | 201 Reservation; 409 if not available; 400 for own listing or more than 5 holds |
 | GET `/api/reservations/?role=buyer\|seller` | own only |
 | POST `/api/reservations/{id}/cancel/` | buyer or seller; listing becomes active |
 | POST `/api/reservations/{id}/complete/` | seller only; listing becomes sold |
@@ -62,6 +62,7 @@ Serializer names other apps may import: `accounts.serializers.PublicUserSerializ
 2. Reservation and listing status change in one transaction. Lock the listing row first, always.
 3. Expired holds cannot be completed, even if the expiry task has not run yet.
 4. Someone else's private object returns 404. A public object you may not change returns 403.
+   One exception: reserving a taken listing returns 409, so a buyer who was a moment late learns why.
 5. The server decides who sent a message, from the session. Client-supplied identity is ignored.
 6. Only the buyer and the listing's seller can read or join a conversation.
 7. Notifications go out after commit, through `notifications.services.notify`.

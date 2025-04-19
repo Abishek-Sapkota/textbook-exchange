@@ -44,6 +44,13 @@ class MeSerializer(PublicUserSerializer):
         fields = [*PublicUserSerializer.Meta.fields, "email", "college_id"]
         read_only_fields = ["email"]
 
+    def update(self, user, validated_data):
+        for field, value in validated_data.items():
+            setattr(user, field, value)
+        # Saving every column could undo a password change made at the same moment.
+        user.save(update_fields=list(validated_data))
+        return user
+
 
 class RegisterSerializer(serializers.Serializer):
     email = serializers.EmailField(max_length=254)
