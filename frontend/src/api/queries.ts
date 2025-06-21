@@ -55,7 +55,7 @@ export const useNotifications = (page: number, enabled = true) =>
     refetchInterval: 60_000,
   });
 
-// The contract has no single-conversation endpoint, so look through the list.
+// The API has no single-conversation endpoint, so look through the list.
 export const useConversation = (id: number) =>
   useQuery({
     queryKey: [PRIVATE, "conversation", id],

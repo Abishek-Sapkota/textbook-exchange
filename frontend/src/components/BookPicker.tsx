@@ -66,14 +66,14 @@ export function BookPicker({ book, onPick }: { book: Book | null; onPick: (book:
                   </li>
                 ))}
               </ul>
-              {books.data.results.length === 0 && <p>No book matches “{term}”.</p>}
-              {books.data.next && <p className="muted">More matches exist. Type more of the title.</p>}
+              {books.data.results.length === 0 && <p>We don't have that one. You can add it below.</p>}
+              {books.data.next && <p className="muted">Lots of matches. Type a bit more of the title.</p>}
             </>
           )}
         </div>
       )}
       <button type="button" className="link-button" onClick={() => setAdding(true)}>
-        Not in the list? Add the book
+        Can't find it? Add the book
       </button>
     </div>
   );
@@ -113,7 +113,7 @@ function NewBook({
 
   return (
     <form onSubmit={submit} className="stack">
-      <h3>Add a book</h3>
+      <h2>Add a book</h2>
       <FormError error={create.error} fields={["title", "authors", "edition", "isbn13"]} />
       <TextField label="Title" name="title" required maxLength={200} defaultValue={title} error={fieldError(create.error, "title")} />
       <TextField label="Authors" name="authors" required maxLength={200} error={fieldError(create.error, "authors")} />

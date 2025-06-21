@@ -82,7 +82,7 @@ export function Browse() {
 
   return (
     <>
-      <h1>Used textbooks, from students near you</h1>
+      <h1>Used textbooks, sold by students</h1>
       <form ref={form} onSubmit={submit} role="search">
         <div className="search-main">
           <input
@@ -132,7 +132,7 @@ export function Browse() {
           </p>
           {listings.data.count === 0 && (
             <Empty>
-              <p>{filtered ? "Nothing matches these filters." : "No books are listed yet."}</p>
+              <p>{filtered ? "No books match that search." : "Nobody is selling anything yet."}</p>
               <p>
                 <Link to="/wanted">Add it to your wanted list</Link> or <Link to="/sell">sell a book</Link>.
               </p>

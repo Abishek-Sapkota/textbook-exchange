@@ -51,22 +51,22 @@ export function Wanted() {
   return (
     <div className="narrow">
       <h1>Wanted books</h1>
-      <p>We will notify you when someone lists one of these.</p>
+      <p>Tell us what you need. You'll get a notification when another student lists it.</p>
       <BookPicker book={book} onPick={pick} />
       {book && (
         <form onSubmit={submit} className="stack">
           <FormError error={add.error} fields={["max_price_npr"]} />
-          <TextField label="Most you would pay, Rs. (optional)" name="max_price_npr" type="number" min={0} error={fieldError(add.error, "max_price_npr")} />
+          <TextField label="Most you'd pay, Rs. (optional)" name="max_price_npr" type="number" min={0} error={fieldError(add.error, "max_price_npr")} />
           <button className="button" disabled={add.isPending}>
-            Add to wanted
+            Add to my list
           </button>
         </form>
       )}
       <h2>Your list</h2>
       <FormError error={remove.error} />
-      {list.isPending && <Loading />}
+      {list.isPending && <Loading label="Loading your list" />}
       {list.isError && <ErrorState error={list.error} retry={() => void list.refetch()} />}
-      {list.data?.count === 0 && <Empty>You are not looking for any books yet.</Empty>}
+      {list.data?.count === 0 && <Empty>Nothing here yet. Find a book above to add it.</Empty>}
       {list.data && (
         <>
           <ul className="cards">

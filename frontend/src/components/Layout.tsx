@@ -75,6 +75,12 @@ export function Layout() {
         )}
         <Outlet />
       </main>
+      <footer className="wrap footer muted">
+        <p>
+          This is a portfolio project. People marked (demo) and the books they sell are made up.{" "}
+          <a href="/api/docs/">API docs</a>
+        </p>
+      </footer>
     </>
   );
 }

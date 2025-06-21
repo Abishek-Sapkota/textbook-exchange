@@ -27,14 +27,19 @@ export const Empty = ({ children }: { children: ReactNode }) => (
   <div className="state">{children}</div>
 );
 
+// Fields picked from a list, whose server errors don't say what they are about.
+const PICKED: Record<string, string> = { book_id: "Book", course_ids: "Courses" };
+
 /** Shows the form-level message, plus field errors that have no input of their own. */
 export function FormError({ error, fields = [] }: { error: Error | null; fields?: string[] }) {
   if (!error) return null;
   const others =
     error instanceof ApiError
-      ? Object.entries(error.fields).filter(([name]) => !fields.includes(name))
+      ? Object.entries(error.fields).flatMap(([name, value]) =>
+          fields.includes(name) ? [] : [PICKED[name] ? `${PICKED[name]}: ${value}` : value],
+        )
       : [];
-  const lines = [error.message, ...others.map(([name, value]) => `${name}: ${value}`)].filter(Boolean);
+  const lines = [...new Set([error.message, ...others])].filter(Boolean);
   return (
     <div className="form-error" role="alert">
       {lines.length ? lines.map((line) => <p key={line}>{line}</p>) : <p>Please check the fields below.</p>}

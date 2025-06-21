@@ -23,7 +23,7 @@ describe("errors", () => {
     stubFetch(() => new Response("<h1>boom</h1>", { status: 500 }));
     await expect(api.get("/colleges/")).rejects.toMatchObject({
       status: 500,
-      message: "Something went wrong on our side. Please try again.",
+      message: "Something broke on our side. Try again in a minute.",
     });
   });
 

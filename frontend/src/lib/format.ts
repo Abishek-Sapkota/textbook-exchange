@@ -1,4 +1,4 @@
-import type { Condition } from "../api/types";
+import type { Condition, Listing, Reservation } from "../api/types";
 
 const rupees = new Intl.NumberFormat("en-IN");
 
@@ -44,4 +44,18 @@ export const CONDITION_LABELS: Record<Condition, string> = {
   good: "Good",
   fair: "Fair",
   worn: "Well worn",
+};
+
+export const LISTING_STATUS: Record<Listing["status"], string> = {
+  active: "For sale",
+  reserved: "Reserved",
+  sold: "Sold",
+  withdrawn: "Withdrawn",
+};
+
+export const RESERVATION_STATUS: Record<Reservation["status"], string> = {
+  held: "On hold",
+  completed: "Sold",
+  cancelled: "Cancelled",
+  expired: "Expired",
 };

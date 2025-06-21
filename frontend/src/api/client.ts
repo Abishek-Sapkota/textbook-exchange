@@ -40,10 +40,10 @@ export function parseError(status: number, data: unknown): ApiError {
   if (!message && Object.keys(fields).length === 0) {
     message =
       status >= 500
-        ? "Something went wrong on our side. Please try again."
+        ? "Something broke on our side. Try again in a minute."
         : status === 404
-          ? "We could not find that."
-          : "That request did not work.";
+          ? "We can't find that. It may have been removed."
+          : "That didn't work. Reload the page and try again.";
   }
   return new ApiError(status, message, fields);
 }

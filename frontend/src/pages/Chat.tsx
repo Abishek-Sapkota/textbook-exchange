@@ -62,7 +62,7 @@ export function Thread({ conversation, me }: { conversation: Conversation; me: M
           </li>
         )}
         {!chat.loading && !chat.loadError && chat.messages.length === 0 && (
-          <li className="muted">No messages yet. Say hello.</li>
+          <li className="muted">No messages yet. Ask about the book or where to meet.</li>
         )}
         {chat.messages.map((message) => (
           <li key={message.id} className={message.sender.id === me.id ? "message mine" : "message"}>
@@ -98,7 +98,7 @@ export function Thread({ conversation, me }: { conversation: Conversation; me: M
         </button>
       </form>
       <small id="composer-hint" className="muted">
-        Enter sends. Shift and Enter adds a line.
+        Enter sends, Shift+Enter starts a new line.
       </small>
     </div>
   );

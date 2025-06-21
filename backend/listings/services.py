@@ -93,7 +93,9 @@ def reserve(listing_id, buyer):
         buyer=buyer, status=Reservation.Status.HELD, expires_at__gt=timezone.now()
     )
     if holds.count() >= settings.MAX_HOLDS_PER_BUYER:
-        raise ValidationError({"detail": "You already have the maximum number of books on hold."})
+        raise ValidationError(
+            {"detail": f"You can hold {settings.MAX_HOLDS_PER_BUYER} books at a time."}
+        )
 
     reservation = Reservation.objects.create(
         listing=listing,
@@ -120,7 +122,7 @@ def cancel(reservation_id, user):
     listing = _lock_listing(found.listing_id)
     reservation = _lock_reservation(found.pk, listing)
     if reservation.status != Reservation.Status.HELD:
-        raise Conflict("This reservation is no longer held.")
+        raise Conflict("This reservation has already ended.")
 
     _set_status(reservation, Reservation.Status.CANCELLED)
     _set_status(listing, Listing.Status.ACTIVE)
@@ -139,7 +141,7 @@ def complete(reservation_id, user):
             raise PermissionDenied("Only the seller can complete a reservation.")
         reservation = _lock_reservation(found.pk, listing)
         if reservation.status != Reservation.Status.HELD:
-            raise Conflict("This reservation is no longer held.")
+            raise Conflict("This reservation has already ended.")
 
         overdue = _is_overdue(reservation)
         if overdue:
@@ -159,7 +161,7 @@ def _lock_own_active_listing(listing_id, user):
     if listing.seller_id != user.pk:
         raise PermissionDenied("Only the seller can change this listing.")
     if listing.status != Listing.Status.ACTIVE:
-        raise Conflict("Only an active listing can be changed.")
+        raise Conflict("You can only change a listing while it is for sale.")
     return listing
 
 

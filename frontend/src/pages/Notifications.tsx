@@ -8,12 +8,13 @@ import { Empty, ErrorState, FormError, Loading, Pager } from "../components/ui";
 import { formatAge } from "../lib/format";
 import { useTitle } from "../lib/hooks";
 
-const TEXT: Record<Notification["kind"], string> = {
-  wanted_match: "A book you want was listed",
-  reserved: "A book was reserved",
-  cancelled: "A reservation was cancelled",
-  expired: "A reservation expired",
-  completed: "A sale was completed",
+// The text before and after the book's title.
+const TEXT: Record<Notification["kind"], [string, string]> = {
+  wanted_match: ["Someone listed", ", a book you wanted."],
+  reserved: ["Someone reserved your copy of", "."],
+  cancelled: ["The reservation on", " was cancelled."],
+  expired: ["Time ran out on the reservation for", "."],
+  completed: ["The seller marked", " as sold to you."],
 };
 
 export function Notifications() {
@@ -30,9 +31,9 @@ export function Notifications() {
     <div className="narrow">
       <h1>Notifications</h1>
       <FormError error={read.error} />
-      {list.isPending && <Loading />}
+      {list.isPending && <Loading label="Loading notifications" />}
       {list.isError && <ErrorState error={list.error} retry={() => void list.refetch()} />}
-      {list.data?.count === 0 && <Empty>Nothing new.</Empty>}
+      {list.data?.count === 0 && <Empty>Nothing yet. Reservations and wanted books show up here.</Empty>}
       {list.data && (
         <>
           {list.data.results.some((item) => !item.read_at) && (
@@ -44,8 +45,9 @@ export function Notifications() {
             {list.data.results.map((item) => (
               <li key={item.id} className={item.read_at ? undefined : "unread"}>
                 <p>
-                  {!item.read_at && <span className="tag">New</span>} {TEXT[item.kind]}:{" "}
+                  {!item.read_at && <span className="tag">New</span>} {TEXT[item.kind][0]}{" "}
                   <Link to={`/listings/${item.listing.id}`}>{item.listing.book.title}</Link>
+                  {TEXT[item.kind][1]}
                 </p>
                 <p className="muted">{formatAge(item.created_at)}</p>
               </li>

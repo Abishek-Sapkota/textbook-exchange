@@ -5,7 +5,7 @@ import { api, query } from "../api/client";
 import { PRIVATE } from "../api/queries";
 import type { Listing, Page, Reservation } from "../api/types";
 import { Empty, ErrorState, FormError, Loading, Pager } from "../components/ui";
-import { formatCountdown, formatPrice, formatTime } from "../lib/format";
+import { formatCountdown, formatPrice, formatTime, LISTING_STATUS, RESERVATION_STATUS } from "../lib/format";
 import { useNow, useTitle } from "../lib/hooks";
 
 export function MyBooks() {
@@ -14,13 +14,13 @@ export function MyBooks() {
     <>
       <h1>My books</h1>
       <PagedSection<Listing>
-        title="My listings"
+        title="Books I'm selling"
         name="listings"
         path="/listings/"
         params={{ mine: true }}
         empty={
           <p>
-            You have not listed a book. <Link to="/sell">Sell one</Link>.
+            You haven't listed anything. <Link to="/sell">Sell a book</Link>.
           </p>
         }
         item={(listing) => (
@@ -29,7 +29,7 @@ export function MyBooks() {
               <Link to={`/listings/${listing.id}`}>{listing.book.title}</Link>
             </h3>
             <p>
-              {formatPrice(listing.price_npr)} · <span className="tag">{listing.status}</span>
+              {formatPrice(listing.price_npr)} · <span className="tag">{LISTING_STATUS[listing.status]}</span>
             </p>
           </>
         )}
@@ -41,17 +41,17 @@ export function MyBooks() {
         params={{ role: "buyer" }}
         empty={
           <p>
-            No reservations. <Link to="/">Browse books</Link>.
+            You haven't reserved anything. <Link to="/">Look for a book</Link>.
           </p>
         }
         item={(reservation) => <ReservationItem reservation={reservation} role="buyer" />}
       />
       <PagedSection<Reservation>
-        title="Reserved from me"
+        title="Reserved by buyers"
         name="selling"
         path="/reservations/"
         params={{ role: "seller" }}
-        empty={<p>No one has reserved your books yet.</p>}
+        empty={<p>When someone reserves one of your books, it shows up here.</p>}
         item={(reservation) => <ReservationItem reservation={reservation} role="seller" />}
       />
     </>
@@ -78,7 +78,7 @@ function PagedSection<T extends { id: number }>({ title, name, path, params, emp
   return (
     <section>
       <h2>{title}</h2>
-      {list.isPending && <Loading />}
+      {list.isPending && <Loading label={`Loading ${title.toLowerCase()}`} />}
       {list.isError && <ErrorState error={list.error} retry={() => void list.refetch()} />}
       {list.data?.count === 0 && <Empty>{empty}</Empty>}
       {list.data && (
@@ -133,8 +133,8 @@ function ReservationItem({ reservation, role }: { reservation: Reservation; role
           Held until {formatTime(reservation.expires_at)}: <strong className="countdown">{formatCountdown(left)}</strong> left
         </p>
       )}
-      {expired && <p className="notice">This hold has expired.</p>}
-      {!held && <p className="tag">{reservation.status}</p>}
+      {expired && <p className="notice">Time ran out on this one.</p>}
+      {!held && <p className="tag">{RESERVATION_STATUS[reservation.status]}</p>}
       <FormError error={act.error} />
       {held && !expired && (
         <p className="actions">

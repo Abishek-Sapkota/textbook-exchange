@@ -13,9 +13,9 @@ import { useTitle } from "../lib/hooks";
 import { listingValues } from "../lib/listingValues";
 
 const STATUS_NOTES = {
-  reserved: "This book is reserved for now.",
-  sold: "This book has been sold.",
-  withdrawn: "The seller has withdrawn this listing.",
+  reserved: "This book is on hold.",
+  sold: "This book is sold.",
+  withdrawn: "The seller took this listing down.",
 };
 
 export function ListingDetail() {
@@ -126,6 +126,9 @@ export function BuyerActions({ listing, me }: { listing: Listing; me: Me | null 
           Reserved for you until {formatTime(reserve.data.expires_at)}. See <Link to="/my-books">My books</Link>.
         </p>
       )}
+      {listing.status === "active" && !reserve.data && (
+        <p className="muted">Reserving holds the book for 48 hours. You and the seller sort out payment yourselves.</p>
+      )}
       <p className="actions">
         {listing.status === "active" && !reserve.data && (
           <button type="button" className="button" disabled={reserve.isPending} onClick={() => reserve.mutate()}>
@@ -172,7 +175,13 @@ function SellerActions({ listing }: { listing: Listing }) {
         <FormError error={edit.error ?? withdraw.error} />
         {listing.status === "reserved" && <p className="notice">{STATUS_NOTES.reserved}</p>}
         <p className="muted">
-          This is your listing. Manage reservations in <Link to="/my-books">My books</Link>.
+          This one is yours.
+          {listing.status === "reserved" && (
+            <>
+              {" "}
+              See who reserved it in <Link to="/my-books">My books</Link>.
+            </>
+          )}
         </p>
       </>
     );
@@ -207,10 +216,10 @@ function SellerActions({ listing }: { listing: Listing }) {
       )}
       {mode === "withdraw" && (
         <div className="notice">
-          <p>Withdraw this listing? Buyers will no longer see it.</p>
+          <p>Take this listing down? You can't put it back up, but you can list the book again.</p>
           <p className="actions">
             <button type="button" className="button danger" disabled={withdraw.isPending} onClick={() => withdraw.mutate()}>
-              Yes, withdraw it
+              Yes, take it down
             </button>
             <button type="button" className="button secondary" onClick={() => setMode("view")}>
               Keep it

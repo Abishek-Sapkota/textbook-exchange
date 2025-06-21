@@ -21,12 +21,12 @@ export function Messages({ me }: { me: Me }) {
   return (
     <div className="narrow">
       <h1>Messages</h1>
-      {list.isPending && <Loading />}
+      {list.isPending && <Loading label="Loading messages" />}
       {list.isError && <ErrorState error={list.error} retry={() => void list.refetch()} />}
       {list.data?.count === 0 && (
         <Empty>
           <p>
-            No conversations yet. Open a <Link to="/">listing</Link> and message the seller.
+            No messages yet. <Link to="/">Find a book</Link> and ask the seller about it.
           </p>
         </Empty>
       )}

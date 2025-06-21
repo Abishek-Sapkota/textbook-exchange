@@ -1,19 +1,8 @@
-# Build contract
+# API
 
-Shared by everyone working on the project. Models and `config/` are fixed; raise a problem instead of
-changing them. JSON is snake_case. Lists are paginated: `{count, next, previous, results}`.
-Auth is a Django session cookie plus the `X-CSRFToken` header. Errors use DRF's default shapes.
-
-## Ownership
-
-| Part | Folders |
-|---|---|
-| Accounts and catalogue | `backend/accounts`, `backend/catalog` |
-| Listings and reservations | `backend/listings` |
-| Chat and notifications | `backend/chat`, `backend/notifications` |
-| Frontend | `frontend` |
-
-Tests go in the app's `tests/`. Run them with a unique `TEST_DB_SUFFIX`.
+JSON over HTTP, snake_case. Lists are paginated: `{count, next, previous, results}`.
+You log in with a Django session cookie and send the `X-CSRFToken` header on writes. Errors keep
+DRF's default shapes.
 
 ## Shapes
 
@@ -28,8 +17,6 @@ Tests go in the app's `tests/`. Run them with a unique `TEST_DB_SUFFIX`.
 - Notification: `{id, kind, listing: Listing, read_at, created_at}`
 
 Nested objects are read-only. Writes use `book_id`, `college_id`, `listing_id`.
-Serializer names other apps may import: `accounts.serializers.PublicUserSerializer`,
-`catalog.serializers.BookSerializer`, `listings.serializers.ListingSerializer`.
 
 ## Endpoints
 

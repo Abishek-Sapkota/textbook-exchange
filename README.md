@@ -1,45 +1,49 @@
 # Textbook Exchange
 
-A marketplace where college students in Nepal sell, reserve and find used textbooks.
+A place for students in Nepal to sell each other used textbooks. Search for the book you need, put it
+on hold for 48 hours, and message the seller.
 
-It is a from-scratch rebuild of [forum](https://github.com/Abishek-Sapkota/forum), a college project.
-The original let anyone delete anyone's posts and trusted the browser to say who was sending a chat
-message. This version keeps the idea and fixes the engineering.
+It started as a student project I worked on in 2024, a forum with a marketplace bolted on. Reading
+that code again, I found that any logged-in user could delete anyone's post, and that the chat
+believed whatever username the browser sent. So I kept the book-selling part and started over.
 
-## What it does
+## The hard part: one book, many buyers
 
-- **Reserve a book for 48 hours.** Two students can never hold the same copy, and unclaimed holds expire.
-- **Search that forgives typos.** "physcis" finds Engineering Physics.
-- **Wanted list.** Get notified when someone lists a book you need.
-- **Live chat** between a buyer and the seller of a listing.
+If two students press Reserve at the same moment, one of them has to lose. Three things make sure of
+that:
 
-## How reservations stay correct
+1. `reserve()` locks the listing row, then checks that the book is still free. The second request waits
+   for the first, sees the book is gone, and gets a 409.
+2. Postgres has a partial unique index that allows one active hold per listing. If the locking code is
+   ever wrong, the database still says no.
+3. A Celery task clears expired holds every minute. If it runs late, the book takes longer
+   to show up in search again, but an expired hold still can't be turned into a sale.
 
-1. Every state change locks the listing row first, then checks its status again.
-2. A partial unique index in PostgreSQL allows only one held reservation per listing, whatever the code does.
-3. A Celery task expires old holds. A late task is harmless, because an expired hold cannot be completed
-   and the next buyer can take the book straight away.
+`backend/listings/tests/test_concurrency.py` sends 20 buyers after one book at once and checks that
+exactly one gets it.
 
-One test starts 20 buyers at the same moment and checks that exactly one succeeds.
+## Also in here
 
-## Stack
+Search is typo-tolerant (try "physcis"), using Postgres trigrams. You can keep a list of books you
+want and get a notification when one is listed. Buyers and sellers chat over WebSockets, and the
+server works out who sent each message from their login.
 
-Django, Django REST Framework, Channels, Celery, PostgreSQL, Redis, React, TypeScript.
+There are no payments. Students meet and sort that out themselves.
 
-## Run it
+## Running it
 
-Needs Docker, [uv](https://docs.astral.sh/uv/) and Node.
+You need Docker, [uv](https://docs.astral.sh/uv/) and Node.
 
 ```sh
 docker compose up -d --wait
 cd backend
 uv sync
 uv run python manage.py migrate
-uv run python manage.py seed_demo   # prints a demo login
+uv run python manage.py seed_demo   # prints a login you can use
 uv run python manage.py runserver
 ```
 
-In two more terminals:
+The worker and the frontend each need their own terminal:
 
 ```sh
 cd backend && uv run celery -A config worker -B
@@ -49,15 +53,13 @@ cd backend && uv run celery -A config worker -B
 cd frontend && npm install && npm run dev
 ```
 
-Open http://localhost:5173. The API docs are at http://localhost:5173/api/docs/.
+Then open http://localhost:5173.
 
-## Tests
+Tests: `uv run pytest` in `backend`, `npm test` in `frontend`.
 
-```sh
-cd backend && uv run pytest
-cd frontend && npm test
-```
+## Finding your way around
 
-## Design notes
+Start with `backend/listings/services.py`. Every change to a listing or reservation goes through it.
+The endpoints, and the rules they have to keep, are in [docs/api.md](docs/api.md).
 
-The API and the eight rules it keeps are in [docs/contract.md](docs/contract.md).
+Built with Django, DRF, Channels, Celery, PostgreSQL, Redis, React and TypeScript.
