@@ -137,6 +137,16 @@ def test_filters(client_for, make_listing, make_user, book):
     assert found(f"course={third.pk}&semester=1") == []
 
 
+def test_sort_by_price(client_for, make_listing):
+    cheap, cheap_too, dear = (make_listing(price_npr=price) for price in (100, 100, 500))
+    client = client_for()
+    cheapest_first = [cheap_too.pk, cheap.pk, dear.pk]
+    assert ids(client.get("/api/listings/")) == [dear.pk, cheap_too.pk, cheap.pk]
+    assert ids(client.get("/api/listings/?sort=price")) == cheapest_first
+    assert ids(client.get("/api/listings/?search=mathematics&sort=price")) == cheapest_first
+    assert client.get("/api/listings/?sort=seller").status_code == 400
+
+
 @pytest.mark.parametrize("size", [1, 8])
 def test_list_query_count_does_not_grow(
     client_for, make_listing, make_user, django_assert_num_queries, size

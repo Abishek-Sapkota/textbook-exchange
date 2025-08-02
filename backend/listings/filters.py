@@ -17,9 +17,15 @@ class ListingFilter(filters.FilterSet):
     min_price = filters.NumberFilter(field_name="price_npr", lookup_expr="gte")
     max_price = filters.NumberFilter(field_name="price_npr", lookup_expr="lte")
     condition = filters.ChoiceFilter(choices=Listing.Condition.choices)
+    # After search, whose best-match order it replaces.
+    sort = filters.ChoiceFilter(choices=[("price", "Cheapest first")], method="filter_sort")
 
     def filter_search(self, queryset, name, value):
         return search_books(queryset, value, prefix="book__")
+
+    def filter_sort(self, queryset, name, value):
+        # The model's order breaks ties, so pages never repeat or miss a listing.
+        return queryset.order_by("price_npr", *Listing._meta.ordering)
 
     def skip(self, queryset, name, value):
         return queryset
