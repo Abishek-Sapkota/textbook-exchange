@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from . import services
 from .models import Listing, Reservation, WantedBook
 
 
@@ -11,7 +12,14 @@ class ListingAdmin(admin.ModelAdmin):
     search_fields = ["book__title", "book__isbn13", "seller__email"]
     raw_id_fields = ["seller", "book"]
     # Status changes must go through services, which keep reservations in step.
-    readonly_fields = ["status"]
+    # Photos are cleaned on upload through the API, so the admin can only remove them.
+    readonly_fields = ["status", "photo"]
+    actions = ["remove_photos"]
+
+    @admin.action(description="Remove photos", permissions=["change"])
+    def remove_photos(self, request, queryset):
+        for listing in queryset.exclude(photo=""):
+            services.remove_photo(listing.pk)
 
     def save_model(self, request, obj, form, change):
         if change:

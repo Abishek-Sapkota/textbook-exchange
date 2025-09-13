@@ -6,6 +6,7 @@ from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 
 from chat.models import Conversation
 
@@ -48,7 +49,19 @@ def queue_wanted_notifications(listing_id):
     notify_wanted.apply_async(args=[listing_id], retry=False)
 
 
+class PhotoThrottle(UserRateThrottle):
+    """Counts only requests that may carry a photo, since cleaning one is slow."""
+
+    scope = "photo"
+
+    def allow_request(self, request, view):
+        if not (request.content_type or "").startswith("multipart/"):
+            return True
+        return super().allow_request(request, view)
+
+
 class ListingList(generics.ListCreateAPIView):
+    throttle_classes = [PhotoThrottle]
     serializer_class = ListingSerializer
     filterset_class = ListingFilter
 
@@ -67,6 +80,7 @@ class ListingList(generics.ListCreateAPIView):
 
 
 class ListingDetail(generics.RetrieveAPIView):
+    throttle_classes = [PhotoThrottle]
     serializer_class = ListingSerializer
     filter_backends = []
 

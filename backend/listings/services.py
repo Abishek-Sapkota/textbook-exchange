@@ -165,9 +165,28 @@ def _lock_own_active_listing(listing_id, user):
     return listing
 
 
+def delete_photo_file(listing):
+    """Delete the file once the change is committed, since a rollback can't bring it back."""
+    if listing.photo:
+        transaction.on_commit(
+            partial(listing.photo.storage.delete, listing.photo.name), robust=True
+        )
+
+
+@transaction.atomic
+def remove_photo(listing_id):
+    """For moderators, so it works whatever the listing's status."""
+    listing = _lock_listing(listing_id)
+    delete_photo_file(listing)
+    listing.photo = ""
+    listing.save(update_fields=["photo", "updated_at"])
+
+
 @transaction.atomic
 def update(listing_id, user, changes):
     listing = _lock_own_active_listing(listing_id, user)
+    if "photo" in changes:
+        delete_photo_file(listing)
     for field, value in changes.items():
         setattr(listing, field, value)
     listing.save(update_fields=[*changes, "updated_at"])

@@ -101,7 +101,12 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "register": "10/hour", "password": "10/hour"},
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "10/min",
+        "register": "10/hour",
+        "password": "10/hour",
+        "photo": "60/hour",
+    },
     # Proxies to trust in X-Forwarded-For. 0 ignores the header, so clients can't fake an IP.
     "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "0")),
 }
@@ -127,4 +132,7 @@ USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+MEDIA_URL = "/media/"
+# In production the web server serves this folder.
+MEDIA_ROOT = os.getenv("MEDIA_ROOT", BASE_DIR / "media")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

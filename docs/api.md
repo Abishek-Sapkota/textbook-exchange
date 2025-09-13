@@ -9,7 +9,8 @@ DRF's default shapes.
 - User (public): `{id, display_name, college}`. Email appears only in `/api/auth/me/`.
 - College: `{id, name, city}`. Course: `{id, program, semester, name}`
 - Book: `{id, title, authors, edition, isbn13, courses: [Course]}`
-- Listing: `{id, seller: User, book: Book, condition, price_npr, description, status, created_at}`
+- Listing: `{id, seller: User, book: Book, condition, price_npr, description, photo, status, created_at}`.
+  `photo` is a URL path or null.
 - Reservation: `{id, listing: Listing, buyer: User, status, expires_at, created_at}`
 - Wanted: `{id, book: Book, max_price_npr, created_at}`
 - Conversation: `{id, listing: Listing, buyer: User, last_message: Message|null}`
@@ -31,7 +32,7 @@ Nested objects are read-only. Writes use `book_id`, `college_id`, `listing_id`.
 | GET `/api/books/?search=&course=&semester=&program=` | public; typo-tolerant title search, exact ISBN |
 | POST `/api/books/` | logged in; ISBN-13 checksum validated; `course_ids` optional |
 | GET `/api/listings/?search=&book=&course=&semester=&program=&college=&min_price=&max_price=&condition=&sort=&mine=` | public; active only, except `mine=true`; `sort=price` is cheapest first |
-| POST `/api/listings/`, GET, PATCH `/api/listings/{id}/` | PATCH seller only, price, description and condition only, active only |
+| POST `/api/listings/`, GET, PATCH `/api/listings/{id}/` | PATCH seller only, price, description, condition and photo only, active only |
 | POST `/api/listings/{id}/withdraw/` | seller only, active only |
 | POST `/api/listings/{id}/reserve/` | 201 Reservation; 409 if not available; 400 for own listing or more than 5 holds |
 | GET `/api/reservations/?role=buyer\|seller` | own only |
@@ -42,6 +43,10 @@ Nested objects are read-only. Writes use `book_id`, `college_id`, `listing_id`.
 | GET `/api/conversations/{id}/messages/` | participants only; newest first |
 | GET `/api/notifications/`, POST `/api/notifications/read/` | own only; read marks all, 204 |
 | WS `/ws/conversations/{id}/` | send `{body}`; receive Message, or `{error}` |
+
+To send a listing's `photo`, use `multipart/form-data`. It is optional: JPEG, PNG or WebP, up to
+10 MB, 60 an hour. The production web server must serve `/media/` from `MEDIA_ROOT` and should refuse
+bodies over 11 MB, since Django reads the whole upload before checking its size. PATCH `{"photo": null}` removes it.
 
 ## Rules that must hold
 
@@ -54,3 +59,4 @@ Nested objects are read-only. Writes use `book_id`, `college_id`, `listing_id`.
 6. Only the buyer and the listing's seller can read or join a conversation.
 7. Notifications go out after commit, through `notifications.services.notify`.
 8. The frontend renders user text as text, never as HTML.
+9. An uploaded photo is re-encoded before it is stored, which drops its location and other metadata.
