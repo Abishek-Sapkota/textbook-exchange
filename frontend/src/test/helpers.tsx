@@ -25,6 +25,7 @@ export const listing: Listing = {
   condition: "good",
   price_npr: 450,
   description: "",
+  photo: null,
   status: "active",
   created_at: "2026-12-01T00:00:00Z",
 };

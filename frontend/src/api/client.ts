@@ -56,9 +56,20 @@ async function send(url: string, init: RequestInit): Promise<Response> {
   }
 }
 
+/** JSON, unless there is a file to send. */
+function encode(body: unknown): string | FormData {
+  const entries = Object.entries(body ?? {});
+  if (!entries.some(([, value]) => value instanceof File)) return JSON.stringify(body);
+  const form = new FormData();
+  for (const [name, value] of entries) form.set(name, value instanceof File ? value : String(value));
+  return form;
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const encoded = body === undefined ? undefined : encode(body);
+  // The browser sets the type for a form, because it has to add the boundary.
+  if (typeof encoded === "string") headers["Content-Type"] = "application/json";
 
   if (!SAFE_METHODS.has(method)) {
     if (!csrfToken()) await send("/api/auth/csrf/", { method: "GET" });
@@ -69,7 +80,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const response = await send(`/api${path}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: encoded,
   });
   const data: unknown = response.status === 204 ? undefined : await response.json().catch(() => null);
   if (!response.ok) throw parseError(response.status, data);

@@ -40,6 +40,7 @@ export interface Listing {
   condition: Condition;
   price_npr: number;
   description: string;
+  photo: string | null;
   status: "active" | "reserved" | "sold" | "withdrawn";
   created_at: string;
 }

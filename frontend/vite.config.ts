@@ -10,7 +10,7 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { "/api": backend, "/ws": { ...backend, ws: true } },
+    proxy: { "/api": backend, "/media": backend, "/ws": { ...backend, ws: true } },
   },
   test: { environment: "jsdom", setupFiles: "./src/test/setup.ts" },
 });

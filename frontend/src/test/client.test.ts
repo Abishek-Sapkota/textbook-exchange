@@ -33,6 +33,22 @@ describe("errors", () => {
   });
 });
 
+it("sends JSON, or a form when there is a file", async () => {
+  document.cookie = "csrftoken=t";
+  const fetch = stubFetch(
+    () => json({}),
+    () => json({}),
+  );
+  await api.patch("/listings/1/", { photo: null });
+  expect(fetch.mock.calls[0]?.[1]?.body).toBe('{"photo":null}');
+
+  const photo = new File(["x"], "a.jpg", { type: "image/jpeg" });
+  await api.post("/listings/", { price_npr: 300, photo });
+  const init = fetch.mock.calls[1]?.[1];
+  expect(headers(init)["Content-Type"]).toBeUndefined();
+  expect(Object.fromEntries(init?.body as FormData)).toEqual({ price_npr: "300", photo });
+});
+
 describe("CSRF", () => {
   it("fetches the cookie before the first write", async () => {
     const fetch = stubFetch(
