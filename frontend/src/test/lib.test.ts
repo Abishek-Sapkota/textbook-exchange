@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { mergeMessages, reconnectDelay } from "../lib/chat";
+import { coverArt } from "../lib/coverArt";
 import { formatCountdown, formatPrice } from "../lib/format";
 import { safeNext } from "../lib/safeNext";
-import { message } from "./helpers";
+import { listing, message } from "./helpers";
 
 describe("formatPrice", () => {
   it.each([
@@ -36,4 +37,17 @@ describe("safeNext", () => {
     "rejects %j",
     (next) => expect(safeNext(next)).toBe("/"),
   );
+});
+
+it("picks a cover drawing from the title, then the courses, then a plain book", () => {
+  const art = (title: string, course?: string) =>
+    coverArt({
+      ...listing.book,
+      title,
+      courses: course ? [{ id: 1, program: "BCA", semester: 1, name: course }] : [],
+    });
+  const plain = art("Muna Madan");
+  expect(art("Engineering Physics", "Business Statistics")).toBe(art("Physics"));
+  expect(art("A First Course", "Business Statistics")).toBe(art("Statistics"));
+  expect(new Set([plain, art("Physics"), art("Statistics")]).size).toBe(3);
 });
