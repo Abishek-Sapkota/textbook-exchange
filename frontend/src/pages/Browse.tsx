@@ -7,17 +7,18 @@ import { CONDITIONS, type Listing, type Page } from "../api/types";
 import { BookCover } from "../components/BookCover";
 import { Empty, ErrorState, Field, Loading, Pager, TextField } from "../components/ui";
 import { bookByline } from "../lib/byline";
-import { CONDITION_LABELS, formatAge, formatPrice } from "../lib/format";
+import { CONDITION_LABELS, formatAge } from "../lib/format";
 import { useTitle } from "../lib/hooks";
 
 const FILTERS = ["search", "college", "program", "semester", "condition", "min_price", "max_price"];
+const MORE = ["condition", "min_price", "max_price"];
 const TYPED = ["search", "min_price", "max_price"];
 
 export function Browse() {
   useTitle("Used textbooks");
   const [params, setParams] = useSearchParams();
   const page = Number(params.get("page")) || 1;
-  const apiParams = Object.fromEntries(FILTERS.map((name) => [name, params.get(name)]));
+  const apiParams = Object.fromEntries([...FILTERS, "sort"].map((name) => [name, params.get(name)]));
   const listings = useQuery({
     queryKey: ["listings", apiParams, page],
     queryFn: () => api.get<Page<Listing>>(`/listings/${query({ ...apiParams, page })}`),
@@ -38,6 +39,13 @@ export function Browse() {
       input.value = values[index] ?? "";
     });
   }, [typed]);
+
+  // Opens the panel when its filters are in use, but never closes it on someone using it.
+  const more = useRef<HTMLDetailsElement>(null);
+  const moreInUse = MORE.some((name) => params.has(name));
+  useEffect(() => {
+    if (moreInUse && more.current) more.current.open = true;
+  }, [moreInUse]);
 
   function update(changes: Record<string, string>) {
     setParams((current) => {
@@ -82,26 +90,39 @@ export function Browse() {
 
   return (
     <>
-      <h1>Used textbooks, sold by students</h1>
       <form ref={form} onSubmit={submit} role="search">
-        <div className="search-main">
-          <input
-            type="search"
-            name="search"
-            aria-label="Search by title or ISBN"
-            placeholder="Title or ISBN"
-            defaultValue={params.get("search") ?? ""}
-          />
-          <button className="button">Search</button>
+        <div className="hero">
+          <h1>Last year's books, this year's price</h1>
+          <div>
+            <label htmlFor="search">Title or ISBN</label>
+            <div className="search-main">
+              <input id="search" type="search" name="search" defaultValue={params.get("search") ?? ""} />
+              <button className="button">Search</button>
+            </div>
+          </div>
         </div>
         <div className="filters">
           {select("College", "college", "Any college", colleges.data?.map((c) => [c.id, c.name]) ?? [])}
           {select("Program", "program", "Any program", programs.map((name) => [name, name]))}
           {select("Semester", "semester", "Any semester", Array.from({ length: 10 }, (_, i) => [i + 1, `Semester ${i + 1}`]))}
-          {select("Condition", "condition", "Any condition", CONDITIONS.map((c) => [c, CONDITION_LABELS[c]]))}
-          <TextField label="Min price (Rs.)" name="min_price" type="number" min={0} defaultValue={params.get("min_price") ?? ""} />
-          <TextField label="Max price (Rs.)" name="max_price" type="number" min={0} defaultValue={params.get("max_price") ?? ""} />
+          {select("Sort", "sort", params.has("search") ? "Best match" : "Newest", [["price", "Cheapest"]])}
         </div>
+        <details
+          ref={more}
+          className="more"
+          // A closed panel would hide the field that is stopping the search.
+          onInvalidCapture={(event) => {
+            event.currentTarget.open = true;
+          }}
+        >
+          <summary>Condition and price</summary>
+          <div className="filters">
+            {select("Condition", "condition", "Any condition", CONDITIONS.map((c) => [c, CONDITION_LABELS[c]]))}
+            <TextField label="Min price (Rs.)" name="min_price" type="number" min={0} defaultValue={params.get("min_price") ?? ""} />
+            <TextField label="Max price (Rs.)" name="max_price" type="number" min={0} defaultValue={params.get("max_price") ?? ""} />
+            <button className="button secondary">Apply</button>
+          </div>
+        </details>
         {filtered && (
           <button type="button" className="link-button" onClick={() => setParams({})}>
             Clear all filters
@@ -127,8 +148,8 @@ export function Browse() {
       )}
       {listings.data && (
         <section aria-label="Results" aria-busy={listings.isFetching}>
-          <p className="muted" role="status">
-            {listings.data.count} {listings.data.count === 1 ? "book" : "books"}
+          <p className="count" role="status">
+            {listings.data.count} {listings.data.count === 1 ? "book" : "books"} for sale
           </p>
           {listings.data.count === 0 && (
             <Empty>
@@ -140,19 +161,17 @@ export function Browse() {
           )}
           <ul className="shelf">
             {listings.data.results.map((listing) => (
-              <li key={listing.id} className="row">
-                <BookCover book={listing.book} />
-                <div>
-                  <h2>
-                    <Link to={`/listings/${listing.id}`}>{listing.book.title}</Link>
-                  </h2>
-                  <p>{bookByline(listing.book)}</p>
-                  <p className="price">{formatPrice(listing.price_npr)}</p>
-                  <p className="muted">
-                    {CONDITION_LABELS[listing.condition]} · {listing.seller.college?.name ?? "College not given"} ·{" "}
-                    {formatAge(listing.created_at)}
-                  </p>
-                </div>
+              <li key={listing.id} className="book">
+                {/* Heading first, so the price is read after the book it belongs to. */}
+                <h2>
+                  <Link to={`/listings/${listing.id}`}>{listing.book.title}</Link>
+                </h2>
+                <BookCover listing={listing} />
+                <p>{bookByline(listing.book)}</p>
+                <p className="muted">
+                  {CONDITION_LABELS[listing.condition]} · {listing.seller.college?.name ?? "College not given"} ·{" "}
+                  {formatAge(listing.created_at)}
+                </p>
               </li>
             ))}
           </ul>

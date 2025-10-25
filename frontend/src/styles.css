@@ -1,18 +1,14 @@
 :root {
   color-scheme: light;
-  --paper: #f6f0e3;
-  --card: #fdf9ef;
-  --ink: #262019;
-  --muted: #5e5546;
-  --rule: #cfc3a8;
-  --field-border: #857a64;
-  --green: #1f3d33;
-  --link: #1d5443;
-  --red: #8a2b22;
-  --highlight: #efe0ae;
-  --focus: #9a5300;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --paper: #fff;
+  --tint: #fff4d1;
+  --ink: #1b1525;
+  --muted: #5a5366;
+  --rule: #d9d5df;
+  --marigold: #ffc629;
+  --red: #b01c34;
+  --condensed: 70%;
+  --sans: "Archivo Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 * {
@@ -27,46 +23,53 @@ body {
 }
 h1,
 h2,
-h3,
-legend {
-  font-family: var(--serif);
+h3 {
   line-height: 1.2;
 }
 h1 {
-  font-size: clamp(1.6rem, 5vw, 2.25rem);
+  font-size: clamp(2.5rem, 7vw, 3.75rem);
+  font-weight: 900;
+  font-stretch: var(--condensed);
+  line-height: 0.95;
+  margin: 2rem 0 1rem;
+  text-wrap: balance;
 }
 h2 {
-  font-size: 1.3rem;
-  margin: 1.5rem 0 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin: 1.75rem 0 0.5rem;
 }
 h3 {
   font-size: 1.1rem;
   margin: 0;
 }
+legend {
+  font-weight: 700;
+}
 p {
   margin: 0.4rem 0;
 }
 a {
-  color: var(--link);
+  color: inherit;
   text-underline-offset: 0.15em;
 }
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 main:focus {
   outline: none;
 }
 .wrap {
-  max-width: 62rem;
+  max-width: 72rem;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 1.25rem;
 }
-main {
+main.wrap {
   padding-bottom: 4rem;
 }
 .footer {
-  border-top: 1px solid var(--rule);
+  border-top: 3px solid var(--ink);
   padding-block: 1rem 2rem;
 }
 select,
@@ -88,14 +91,12 @@ label:has(input[type="checkbox"]) {
 .skip:focus {
   left: 0.5rem;
   top: 0.5rem;
-  background: var(--card);
+  background: var(--paper);
   padding: 0.5rem 1rem;
   z-index: 1;
 }
 .masthead {
-  background: var(--green);
-  color: #f6f0e3;
-  border-bottom: 4px double #c9a95d;
+  background: var(--marigold);
   padding: 0.6rem 0;
 }
 .masthead .wrap {
@@ -108,7 +109,8 @@ label:has(input[type="checkbox"]) {
 .masthead nav {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 1rem;
+  align-items: center;
+  column-gap: 1.25rem;
 }
 @media (max-width: 40rem) {
   /* One sideways-scrolling row, so the menu does not push the page down. */
@@ -139,19 +141,31 @@ label:has(input[type="checkbox"]) {
   text-decoration: none;
 }
 .masthead .brand {
-  font: 700 1.35rem var(--serif);
+  font-size: 1.6rem;
+  font-weight: 900;
+  font-stretch: var(--condensed);
+}
+.masthead .nav-sell {
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  padding: 0 1rem;
 }
 .masthead nav .active {
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 3px;
 }
-.masthead :focus-visible {
-  outline-color: #f2c14e;
+/* Inside the box: the scrolling menu would clip an outer ring. */
+.masthead nav :focus-visible {
+  outline-offset: -3px;
+}
+.masthead .nav-sell:focus-visible {
+  outline-color: var(--marigold);
+  outline-offset: -5px;
 }
 .badge {
-  background: var(--highlight);
-  color: var(--ink);
-  border-radius: 1rem;
+  background: var(--ink);
+  color: #fff;
   padding: 0 0.4rem;
   margin-left: 0.3rem;
   font-size: 0.8rem;
@@ -165,14 +179,15 @@ textarea {
   padding: 0.45rem 0.6rem;
   font: inherit;
   color: inherit;
-  background: #fffdf7;
-  border: 1px solid var(--field-border);
-  border-radius: 3px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
 }
 input[type="checkbox"] {
   width: auto;
   min-height: 0;
   margin-right: 0.5rem;
+  accent-color: var(--ink);
 }
 [aria-invalid="true"] {
   border-color: var(--red);
@@ -188,7 +203,7 @@ label {
   padding: 0.6rem 0;
 }
 fieldset {
-  border: 1px solid var(--rule);
+  border: 2px solid var(--ink);
   min-width: 0;
 }
 .stack {
@@ -197,27 +212,32 @@ fieldset {
   gap: 0.9rem;
   margin: 1rem 0;
 }
+/* Short answers get short fields. A description needs the full width. */
+.stack > .field:not(:has(textarea)) {
+  max-width: 22rem;
+}
 .stack > .button {
   justify-self: start;
 }
 
 .button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
   white-space: nowrap;
   min-height: 2.75rem;
   padding: 0.55rem 1.1rem;
-  font: 600 1rem var(--sans);
-  background: var(--green);
-  color: #fdf9ef;
-  border: 1px solid var(--green);
-  border-radius: 3px;
+  font: 700 1rem var(--sans);
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid var(--ink);
   cursor: pointer;
   text-decoration: none;
 }
 .button.secondary {
-  background: transparent;
-  color: var(--green);
+  background: var(--paper);
+  color: var(--ink);
 }
 .button.danger {
   background: var(--red);
@@ -231,7 +251,7 @@ fieldset {
   border: 0;
   padding: 0.5rem 0;
   font: inherit;
-  color: var(--link);
+  color: inherit;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -251,22 +271,40 @@ fieldset {
   color: var(--red);
 }
 .form-error {
-  border-left: 4px solid var(--red);
-  padding-left: 0.75rem;
+  border: 2px solid var(--red);
+  padding: 0.4rem 0.8rem;
 }
 .notice {
-  background: var(--highlight);
+  background: var(--tint);
   padding: 0.6rem 0.8rem;
-  border-radius: 3px;
 }
 .tag {
   display: inline-block;
-  border: 1px solid var(--field-border);
-  border-radius: 2px;
+  border: 1px solid var(--ink);
+  font-weight: 600;
   padding: 0 0.4rem;
   font-size: 0.8rem;
 }
 
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem 2.5rem;
+  align-items: end;
+  padding: 1.5rem 0 2rem;
+  /* Paints edge to edge without making the page scroll sideways, as 100vw would. */
+  border-image: conic-gradient(var(--marigold) 0 0) fill 0 / 0 / 0 100vw;
+}
+.hero h1 {
+  font-size: clamp(2.9rem, 8vw, 5.35rem);
+  line-height: 0.9;
+  margin: 0;
+}
+@media (min-width: 56rem) {
+  .hero {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
 .search-main {
   display: flex;
   gap: 0.5rem;
@@ -275,13 +313,28 @@ fieldset {
   min-width: 0;
   min-height: 3.25rem;
   font-size: 1.15rem;
-  border: 2px solid var(--green);
+  border-width: 3px;
 }
 .filters {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: 0.6rem;
-  margin: 0.8rem 0;
+  gap: 0.75rem;
+  align-items: end;
+  margin: 1.25rem 0 0.5rem;
+}
+.more summary {
+  width: fit-content;
+  padding: 0.6rem 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.more .filters {
+  margin-top: 0;
+}
+.count {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 1rem 0 1.25rem;
 }
 
 .shelf,
@@ -291,114 +344,259 @@ fieldset {
   list-style: none;
   padding: 0;
 }
-.row,
 .cards > li {
   border-bottom: 1px solid var(--rule);
   padding: 1rem 0;
 }
-.row {
-  display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
+.cards > li.unread {
+  background: var(--tint);
+  padding-inline: 0.75rem;
 }
-.row h2 {
+
+.shelf {
+  display: grid;
+  /* Two across on a phone, five on a desktop. */
+  grid-template-columns: repeat(auto-fill, minmax(max(7.5rem, 16%), 1fr));
+  gap: 2.25rem clamp(1rem, 5vw, 1.6rem);
   margin: 0;
 }
-.cards > li.unread {
-  background: var(--card);
-  border-left: 4px solid #a8842f;
-  padding-left: 0.75rem;
+.book {
+  position: relative;
+  display: flex;
+  flex-direction: column;
 }
-.price {
-  font: 700 1.3rem var(--serif);
-  color: var(--red);
+.book .cover {
+  order: -1;
+  flex: none;
+}
+.with-cover {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+/* Last in the markup so the title is read first, but shown on the left. */
+.with-cover .cover {
+  order: -1;
+  padding: 0.65rem;
+}
+.book h2 {
+  font-size: 1.05rem;
+  margin: 0.9rem 0 0.15rem;
+}
+.book h2 a {
+  text-decoration: none;
+}
+/* The whole card opens the book. */
+.book h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.book:hover h2 a {
+  text-decoration: underline;
+}
+.book h2 a:focus-visible {
+  outline: none;
+}
+.book h2 a:focus-visible::after {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+.book p {
+  font-size: 0.92rem;
+  margin: 0.1rem 0;
 }
 .cover {
-  aspect-ratio: 2 / 3;
+  position: relative;
+  aspect-ratio: 3 / 4;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  overflow: hidden;
-  padding: 0.6rem 0.4rem 0.5rem 0.7rem;
-  color: #f8f1de;
-  border-radius: 2px 5px 5px 2px;
-  box-shadow:
-    inset 5px 0 0 rgb(0 0 0 / 0.25),
-    2px 3px 0 var(--rule);
-  font-family: var(--serif);
-  line-height: 1.15;
+  gap: 0.5rem;
+  padding: 0.9rem;
 }
 .cover-title {
-  overflow-wrap: normal;
-  font-size: 0.74rem;
-  font-weight: 700;
-  border-block: 1px solid rgb(248 241 222 / 0.6);
-  padding: 0.3rem 0;
+  font-size: clamp(1.1rem, 5.6vw, 1.4rem);
+  font-weight: 800;
+  font-stretch: var(--condensed);
+  line-height: 1;
+  margin: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.book .cover-title,
+.with-cover .cover-title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
+  /* Room for descenders, which the clip would cut off. */
+  padding-bottom: 0.15em;
   overflow: hidden;
 }
-.cover-author {
-  font-size: 0.65rem;
-  font-style: italic;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+.cover svg {
+  width: 56%;
+  /* Gives way when the title is long. */
+  flex: 0 1 auto;
+  min-height: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linejoin: round;
 }
-.cloth-0 {
-  background: #1f4a3c;
+.cover .sticker {
+  position: absolute;
+  right: -0.5rem;
+  bottom: 0.9rem;
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  background: var(--marigold);
+  color: var(--ink);
+  font-size: 1.3rem;
+  font-weight: 900;
+  font-stretch: 80%;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: rotate(-4deg);
 }
-.cloth-1 {
-  background: #7a2e25;
+@media (max-width: 35.99rem) {
+  .book .cover svg {
+    width: 44%;
+  }
+  .book .cover .sticker {
+    font-size: 1.1rem;
+    padding: 0.25rem 0.55rem;
+  }
 }
-.cloth-2 {
-  background: #243a5e;
+.with-cover .cover-title {
+  font-size: 1.05rem;
 }
-.cloth-3 {
-  background: #6b4a16;
+.with-cover .cover svg {
+  width: 44%;
 }
-.cloth-4 {
-  background: #3d3a36;
+.with-cover .cover .sticker {
+  bottom: 0.6rem;
+  font-size: 1rem;
+  padding: 0.2rem 0.5rem;
+}
+.cover.photo {
+  background: #f1eff4;
+}
+.cover.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The whole photo here, since its edges may show the wear. */
+.detail .cover.photo {
+  aspect-ratio: 1;
+  min-height: 0;
+}
+.detail .cover.photo img {
+  object-fit: contain;
+}
+.photo-input img {
+  display: block;
+  width: 7.5rem;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  margin-bottom: 0.75rem;
+}
+input[type="file"] {
+  max-width: 22rem;
+}
+::file-selector-button {
+  margin-right: 0.6rem;
+  padding: 0.25rem 0.7rem;
+  font: 700 0.92rem var(--sans);
+  color: #fff;
+  background: var(--ink);
+  border: 0;
+  cursor: pointer;
+}
+.jacket-0 {
+  background: #1f45d8;
+  color: #fff;
+}
+.jacket-1 {
+  background: #c4203a;
+  color: #fff;
+}
+.jacket-2 {
+  background: #00664a;
+  color: #fff;
+}
+.jacket-3 {
+  background: #f6b3cb;
+  color: var(--ink);
+}
+.jacket-4 {
+  background: var(--ink);
+  color: #fff;
 }
 
 .detail {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: 2rem;
   margin-top: 1.5rem;
 }
-.detail > .cover {
-  width: 10rem;
+.detail .user-text {
+  margin-block: 1rem;
+}
+.detail .cover {
+  aspect-ratio: auto;
+  min-height: 24rem;
+  padding: 1.25rem;
 }
 .detail .cover-title {
-  font-size: 1.15rem;
+  font-size: clamp(2.75rem, 13vw, 4.25rem);
+  font-weight: 900;
+  line-height: 0.92;
 }
-.detail .cover-author {
-  font-size: 0.85rem;
+.detail .cover svg {
+  width: 9.5rem;
+}
+.detail .cover .sticker {
+  right: 0.75rem;
+  bottom: -1rem;
+  padding: 0.5rem 1.1rem;
+  font-size: 2.25rem;
 }
 .detail h1 {
   margin-top: 0;
 }
-@media (min-width: 40rem) {
+.detail .byline {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+@media (max-width: 47.99rem) {
   .detail {
-    grid-template-columns: 13rem minmax(0, 1fr);
-    align-items: start;
+    margin-top: 0;
   }
-  .detail > .cover {
-    width: 100%;
-  }
-  .row {
-    grid-template-columns: 6.5rem minmax(0, 1fr);
+  .detail .cover {
+    margin-inline: -1.25rem;
   }
 }
-@media (min-width: 56rem) {
-  .shelf {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2.5rem;
+@media (min-width: 48rem) {
+  .detail {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 3.5rem;
+    align-items: start;
+    margin-top: 2.5rem;
+  }
+  .detail .cover {
+    min-height: 34rem;
+    padding: 1.75rem;
+  }
+  .detail .cover svg {
+    width: 13rem;
+  }
+  .detail .cover .sticker {
+    right: -1rem;
+    bottom: 1.75rem;
   }
 }
 dl {
@@ -422,8 +620,8 @@ dd {
   text-align: left;
   font: inherit;
   color: inherit;
-  background: var(--card);
-  border: 1px solid var(--rule);
+  background: var(--paper);
+  border: 2px solid var(--rule);
   padding: 0.5rem 0.75rem;
   margin-bottom: 0.4rem;
   cursor: pointer;
@@ -434,9 +632,8 @@ dd {
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  padding: 0.5rem 0.75rem;
+  background: var(--tint);
+  padding: 0.75rem;
 }
 .countdown {
   font-variant-numeric: tabular-nums;
@@ -459,14 +656,12 @@ dd {
 .message {
   align-self: flex-start;
   max-width: 85%;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
+  background: #f1eff4;
   padding: 0.4rem 0.7rem;
 }
 .message.mine {
   align-self: flex-end;
-  background: #e3eadb;
+  background: var(--tint);
 }
 .message p {
   margin: 0;
@@ -496,13 +691,13 @@ dd {
 
 .button:hover:enabled,
 a.button:hover {
-  background: #2c5447;
+  background: #40364f;
 }
 .button.secondary:hover:enabled {
-  background: var(--card);
+  background: var(--tint);
 }
 .button.danger:hover:enabled {
-  background: #6f2019;
+  background: #8a1226;
 }
 .button:active:enabled,
 a.button:active {
@@ -519,7 +714,7 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 .choices button:hover {
-  border-color: var(--green);
+  border-color: var(--ink);
 }
 .link-button {
   min-height: 2.75rem;

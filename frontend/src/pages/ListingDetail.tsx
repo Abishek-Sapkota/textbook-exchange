@@ -8,7 +8,7 @@ import { BookCover } from "../components/BookCover";
 import { ListingFields } from "../components/ListingFields";
 import { ErrorState, FormError, Loading, useLoginPath } from "../components/ui";
 import { bookByline } from "../lib/byline";
-import { CONDITION_LABELS, formatAge, formatPrice, formatTime } from "../lib/format";
+import { CONDITION_LABELS, formatAge, formatTime } from "../lib/format";
 import { useTitle } from "../lib/hooks";
 import { listingValues } from "../lib/listingValues";
 
@@ -33,11 +33,10 @@ export function ListingDetail() {
   const { book, seller, status } = listing.data;
   return (
     <article className="detail">
-      <BookCover book={book} />
+      <BookCover listing={listing.data} main />
       <div>
-        <h1>{book.title}</h1>
-        <p>{bookByline(book)}</p>
-        <p className="price">{formatPrice(listing.data.price_npr)}</p>
+        {listing.data.photo && <h1>{book.title}</h1>}
+        <p className="byline">{bookByline(book)}</p>
         {(status === "sold" || status === "withdrawn") && <p className="notice">{STATUS_NOTES[status]}</p>}
         <dl>
           <dt>Condition</dt>
@@ -192,7 +191,7 @@ function SellerActions({ listing }: { listing: Listing }) {
       <FormError error={withdraw.error} />
       {mode === "edit" && (
         <form onSubmit={submit} className="stack">
-          <FormError error={edit.error} fields={["condition", "price_npr", "description"]} />
+          <FormError error={edit.error} fields={["condition", "price_npr", "description", "photo"]} />
           <ListingFields error={edit.error} initial={listing} />
           <p className="actions">
             <button className="button" disabled={edit.isPending}>

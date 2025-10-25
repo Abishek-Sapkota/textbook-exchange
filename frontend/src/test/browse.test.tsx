@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { Browse } from "../pages/Browse";
@@ -24,6 +24,33 @@ it("sends the filters to the API and keeps focus in the search box", async () =>
   expect(search).toHaveFocus();
   expect(search).toHaveValue("algorithms");
 
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "Sort" }), "Cheapest");
+  await vi.waitFor(() =>
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/listings/?search=algorithms&program=BSc+CSIT&sort=price&page=1",
+      expect.anything(),
+    ),
+  );
+
   await userEvent.click(screen.getByRole("button", { name: "Clear all filters" }));
   expect(search).toHaveValue("");
+});
+
+it("opens the condition and price panel when needed and leaves it open", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      json(url.startsWith("/api/listings/") ? { count: 0, next: null, previous: null, results: [] } : []),
+    ),
+  );
+  const { container } = renderApp(<Browse />);
+  const panel = container.querySelector("details")!;
+
+  fireEvent.invalid(container.querySelector("[name=min_price]")!);
+  expect(panel.open).toBe(true);
+
+  const condition = screen.getByRole("combobox", { name: "Condition" });
+  await userEvent.selectOptions(condition, "Good");
+  await userEvent.selectOptions(condition, "Any condition");
+  expect(panel.open).toBe(true);
 });

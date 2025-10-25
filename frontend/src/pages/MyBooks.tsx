@@ -4,8 +4,9 @@ import { Link } from "react-router";
 import { api, query } from "../api/client";
 import { PRIVATE } from "../api/queries";
 import type { Listing, Page, Reservation } from "../api/types";
+import { BookCover } from "../components/BookCover";
 import { Empty, ErrorState, FormError, Loading, Pager } from "../components/ui";
-import { formatCountdown, formatPrice, formatTime, LISTING_STATUS, RESERVATION_STATUS } from "../lib/format";
+import { formatCountdown, formatTime, LISTING_STATUS, RESERVATION_STATUS } from "../lib/format";
 import { useNow, useTitle } from "../lib/hooks";
 
 export function MyBooks() {
@@ -23,13 +24,14 @@ export function MyBooks() {
             You haven't listed anything. <Link to="/sell">Sell a book</Link>.
           </p>
         }
+        listing={(listing) => listing}
         item={(listing) => (
           <>
             <h3>
               <Link to={`/listings/${listing.id}`}>{listing.book.title}</Link>
             </h3>
             <p>
-              {formatPrice(listing.price_npr)} · <span className="tag">{LISTING_STATUS[listing.status]}</span>
+              <span className="tag">{LISTING_STATUS[listing.status]}</span>
             </p>
           </>
         )}
@@ -44,6 +46,7 @@ export function MyBooks() {
             You haven't reserved anything. <Link to="/">Look for a book</Link>.
           </p>
         }
+        listing={(reservation) => reservation.listing}
         item={(reservation) => <ReservationItem reservation={reservation} role="buyer" />}
       />
       <PagedSection<Reservation>
@@ -52,6 +55,7 @@ export function MyBooks() {
         path="/reservations/"
         params={{ role: "seller" }}
         empty={<p>When someone reserves one of your books, it shows up here.</p>}
+        listing={(reservation) => reservation.listing}
         item={(reservation) => <ReservationItem reservation={reservation} role="seller" />}
       />
     </>
@@ -64,10 +68,11 @@ interface SectionProps<T> {
   path: string;
   params: Record<string, string | boolean>;
   empty: ReactNode;
+  listing: (entry: T) => Listing;
   item: (entry: T) => ReactNode;
 }
 
-function PagedSection<T extends { id: number }>({ title, name, path, params, empty, item }: SectionProps<T>) {
+function PagedSection<T extends { id: number }>({ title, name, path, params, empty, listing, item }: SectionProps<T>) {
   const [page, setPage] = useState(1);
   const list = useQuery({
     queryKey: [PRIVATE, name, page],
@@ -85,7 +90,10 @@ function PagedSection<T extends { id: number }>({ title, name, path, params, emp
         <>
           <ul className="cards">
             {list.data.results.map((entry) => (
-              <li key={entry.id}>{item(entry)}</li>
+              <li key={entry.id} className="with-cover">
+                <div>{item(entry)}</div>
+                <BookCover listing={listing(entry)} />
+              </li>
             ))}
           </ul>
           <Pager data={list.data} page={page} onPage={setPage} />
@@ -123,7 +131,6 @@ function ReservationItem({ reservation, role }: { reservation: Reservation; role
         <Link to={`/listings/${reservation.listing.id}`}>{reservation.listing.book.title}</Link>
       </h3>
       <p>
-        {formatPrice(reservation.listing.price_npr)} ·{" "}
         {role === "buyer"
           ? `Seller: ${reservation.listing.seller.display_name}`
           : `Buyer: ${reservation.buyer.display_name}`}

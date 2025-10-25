@@ -44,7 +44,9 @@ export function Layout() {
             <NavLink to="/" end>
               Browse
             </NavLink>
-            <NavLink to="/sell">Sell a book</NavLink>
+            <NavLink to="/sell" className="nav-sell">
+              Sell a book
+            </NavLink>
             {me.data ? (
               <>
                 <NavLink to="/my-books">My books</NavLink>
