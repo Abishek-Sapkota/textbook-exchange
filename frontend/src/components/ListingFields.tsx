@@ -1,5 +1,6 @@
 import { CONDITIONS, type Listing } from "../api/types";
 import { CONDITION_LABELS } from "../lib/format";
+import { PhotoInput } from "./PhotoInput";
 import { Field, fieldError, TextField } from "./ui";
 
 export function ListingFields({ error, initial }: { error: Error | null; initial?: Listing }) {
@@ -34,6 +35,7 @@ export function ListingFields({ error, initial }: { error: Error | null; initial
           <textarea {...props} name="description" rows={4} maxLength={1000} defaultValue={initial?.description} />
         )}
       </Field>
+      <PhotoInput current={initial?.photo} error={fieldError(error, "photo")} />
     </>
   );
 }

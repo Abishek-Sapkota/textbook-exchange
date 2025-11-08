@@ -37,7 +37,7 @@ export function Sell() {
       {book && (
         <form onSubmit={submit} className="stack">
           <h2>2. Your copy</h2>
-          <FormError error={create.error} fields={["condition", "price_npr", "description"]} />
+          <FormError error={create.error} fields={["condition", "price_npr", "description", "photo"]} />
           <ListingFields error={create.error} />
           <button className="button" disabled={create.isPending}>
             List for sale
